@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KOIN Admin · Disciplers</title>
+<style>body{margin:0;background:#f4f1fb;color:#24213a;font:15px/1.6 system-ui,sans-serif}main{max-width:860px;margin:auto;padding:20px}article,section{background:#fff;border:1px solid #e4def5;border-radius:12px;padding:16px;margin:12px 0}input{padding:9px;border:1px solid #bbb3d6;border-radius:8px;width:min(100%,360px)}button{padding:8px 16px;margin:4px;border:0;border-radius:8px;background:#5b35b5;color:#fff;cursor:pointer}dt{font-weight:700;margin-top:8px}dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}#out{overflow-wrap:anywhere;font-weight:600}</style></head><body><main>
+<a href="/">← Back to KOIN</a><h1>KOIN Discipleship: discipler registration</h1><p><a href="/admin/disciplers/preview" target="_blank">Preview the registration form</a></p>
+<section><b>Create a one-time registration link</b><p>Add an email to lock the link to that person and send it to them, or leave it blank and forward the link yourself.</p><input id="email" type="email" placeholder="Email (optional)"><button id="make">Create link</button><p id="out"></p></section>
+<div id="list">Loading…</div></main>
+<script>
+const $ = id => document.getElementById(id);
+const api = async (url, body) => { const r = await fetch(url, body ? {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)} : {}); const j = await r.json(); if (!r.ok) throw new Error(j.error); return j; };
+const el = (tag, text, parent) => { const n = document.createElement(tag); n.textContent = text; parent.append(n); return n; };
+$('make').onclick = async () => { try { const j = await api('/api/admin/discipler-invites', {email: $('email').value}); $('out').textContent = (j.emailed ? 'Emailed. ' : 'Copy and forward: ') + j.url; } catch (x) { $('out').textContent = x.message; } };
+async function load() {
+  const {applications} = await api('/api/admin/discipler-applications'), list = $('list');
+  list.textContent = applications.length ? '' : 'No applications yet.';
+  for (const a of applications) {
+    const card = el('article', '', list), box = el('details', '', card);
+    el('summary', `${a.details.full_name} · ${a.status} · ${a.created}${a.linked ? '' : ' · no KOIN account'}`, box);
+    const dl = el('dl', '', box);
+    for (const [k, v] of Object.entries(a.details)) { el('dt', k.replaceAll('_', ' '), dl); el('dd', Array.isArray(v) ? v.join(', ') : typeof v === 'object' ? Object.entries(v).map(x => x.join(': ')).join('\n') : v || '—', dl); }
+    const actions = a.status === 'pending' ? [['approve', 'Approve'], ['decline', 'Decline']] : a.status === 'approved' && a.linked ? [['link', 'Link account']] : [];
+    for (const [action, label] of actions) el('button', label, box).onclick = async () => {
+      const note = prompt(label + ': optional message to the applicant', ''); if (note === null) return;
+      try { const j = await api('/api/admin/discipler-applications/' + a.id, {action, note}); if (!j.emailed) alert('Saved, but the email was not sent. Check your SMTP settings.'); await load(); } catch (x) { alert(x.message); }
+    };
+  }
+}
+load().catch(x => $('list').textContent = x.message);
+</script></body></html>
