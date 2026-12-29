@@ -13,6 +13,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "dev-change-me")
+app.permanent_session_lifetime = __import__("datetime").timedelta(days=30)
 DB = os.environ.get("DB_PATH", "walk.db")
 
 BOOKS = [(s.rsplit(" ", 1)[0], int(s.rsplit(" ", 1)[1])) for s in (
@@ -153,6 +154,7 @@ def login():
     if not u or not check_password_hash(u["pw"], d.get("password", "")): return err("Wrong email or password", 401)
     m = safety.blocked_msg(u)
     if m: return err(m, 403)
+    session.permanent = d.get("remember") is True   # off: signed out when the browser closes
     session["uid"] = u["id"]
     engagement.sunday_nudge(app, db, u["id"], now)
     return jsonify(name=u["name"])

@@ -1,7 +1,7 @@
 // "Turn on notifications" button, and the forgot-password link
 (() => {
   const pass = document.getElementById("lp");
-  if (pass) pass.closest(".fld").insertAdjacentHTML("afterend", '<a href="/forgot" class="d-block text-end small mb-2">Forgot password?</a>');
+  if (pass) pass.closest(".fld").insertAdjacentHTML("afterend", '<div class="d-flex justify-content-between align-items-center small mb-2"><label class="d-flex align-items-center gap-2 mb-0"><input type="checkbox" id="remember" checked> Remember me</label><a href="/forgot">Forgot password?</a></div>');
   if (!("serviceWorker" in navigator && "PushManager" in window)) return;
   const send = (path, body) => fetch("/api/push/" + path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
   const save = async () => {

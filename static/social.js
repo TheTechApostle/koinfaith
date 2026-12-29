@@ -28,7 +28,7 @@ async function authReq(url, body, errEl, label) {
     who().catch(() => {}); go(); return true;
   } catch (_) { $(errEl).textContent = "Network problem. Please try again."; undo(); return false; }
 }
-$("#lf").onsubmit = e => { e.preventDefault(); $("#aerr1").textContent = ""; authReq("/api/login", JSON.stringify({email: $("#le").value, password: $("#lp").value}), "#aerr1", "Signing in…"); };
+$("#lf").onsubmit = e => { e.preventDefault(); $("#aerr1").textContent = ""; authReq("/api/login", JSON.stringify({email: $("#le").value, password: $("#lp").value, remember: !!$("#remember")?.checked}), "#aerr1", "Signing in…"); };
 $("#rf").onsubmit = e => {
   e.preventDefault(); const er = $("#aerr2"); er.textContent = "";
   if ($("#rp").value !== $("#rp2").value) return er.textContent = "Passwords do not match";
