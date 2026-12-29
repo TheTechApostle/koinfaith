@@ -35,3 +35,12 @@
 #vticker .vtbtn{width:22px!important;height:22px!important;min-width:0;min-height:0;padding:0;flex:none}
 #vticker .vtview,#vticker .vtlabel{padding-top:0;padding-bottom:0}
 @media (max-width:576px){#vticker .vtlabel{display:none}}
+/* compact phone menu: four per row so every option fits on one screen */
+@media (max-width:767.98px){
+  #moreSheet{max-height:88vh!important;max-height:88dvh!important}
+  #moreSheet .offcanvas-body{overflow-y:auto;padding:10px 12px calc(16px + env(safe-area-inset-bottom))!important}
+  #moreSheet #moreUser{margin-bottom:12px!important}
+  #moreSheet .tiles{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important}
+  #moreSheet .tile{display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px!important;min-height:0!important;height:auto!important;padding:10px 2px!important;border-radius:14px!important;font-size:12px!important;line-height:1.2;text-align:center}
+  #moreSheet .tile i{width:40px!important;height:40px!important;margin:0!important;display:grid!important;place-items:center;font-size:17px!important;border-radius:50%}
+}
