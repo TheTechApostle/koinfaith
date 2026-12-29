@@ -371,6 +371,7 @@ async function go() {
   const [v, a] = (location.hash.slice(2) || "feed").split("/"), vv = v === "group" || v === "g" ? "feed" : v === "tag" ? "post" : v === "u" ? "profile" : v;
   document.querySelectorAll(".view").forEach(x => x.classList.toggle("d-none", x.id !== "v-" + vv));
   document.querySelectorAll(".ib,#bnav a,#left a[data-v]").forEach(x => x.classList.toggle("on", x.dataset.v === vv));
+  document.querySelectorAll('#bnav a[data-v="discipleship"]').forEach(x => x.classList.toggle("on", a === "discipleship" && v === "growth"));
   if (vv === "growth") document.querySelectorAll('#left a[data-v="growth"]').forEach(x => x.classList.toggle("on", x.hash.endsWith("discipleship") === (a === "discipleship")));
   { const dp = $(".discpill"); if (dp) dp.classList.toggle("d-none", v !== "feed"); }
   { const t = $("#vticker"); if (t) { t.classList.toggle("d-none", v !== "feed"); if (v === "feed" && window.verseLayout) verseLayout(); } }

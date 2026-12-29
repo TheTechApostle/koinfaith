@@ -80,7 +80,7 @@ def make_handle(con, name):
     return h
 
 def init():
-    c = sqlite3.connect(DB); c.executescript(__import__('staff').SCHEMA + __import__('discipler_apply').SCHEMA + SCHEMA + social.SCHEMA + live.SCHEMA + community.SCHEMA + engagement.SCHEMA + warroom.SCHEMA + lamps.SCHEMA + tags.SCHEMA + safety.SCHEMA + church.SCHEMA + meet.SCHEMA + calls.SCHEMA + spiritual.SCHEMA)
+    c = sqlite3.connect(DB); c.executescript(__import__('recover').SCHEMA + __import__('push').SCHEMA + __import__('staff').SCHEMA + __import__('discipler_apply').SCHEMA + SCHEMA + social.SCHEMA + live.SCHEMA + community.SCHEMA + engagement.SCHEMA + warroom.SCHEMA + lamps.SCHEMA + tags.SCHEMA + safety.SCHEMA + church.SCHEMA + meet.SCHEMA + calls.SCHEMA + spiritual.SCHEMA)
     # upgrade older databases in place (adds columns introduced in later versions)
     for table, cols in {"users": {"bio": "text", "photo": "text", "handle": "text", "role": "text default 'user'", "status": "text default 'active'", "until": "text", "terms_at": "text", "last_seen": "text", "show_online": "int default 1"}, "comments": {"parent_id": "int"}, "posts": {"community_id": "int", "video": "text", "audio": "text", "bg": "text", "hidden": "int default 0"}, "rooms": {"mode": "text", "stream": "text", "cur": "int", "ends": "real", "plen": "int", "invite_token": "text", "recording": "text default 'off'"},
                         "messages": {"kind": "text default 'text'", "audio": "text", "secs": "int"},
@@ -198,6 +198,9 @@ presence.register(app, db, me, err, now)
 spiritual.register(app, db, me, err, now)
 import discipler_apply
 discipler_apply.register(app, db, me, err, now)
+import recover, push
+recover.register(app, db, me, err, now)
+push.register(app, db, me, err, DB)
 import staff
 staff.register(app, db, me, err, now, os.path.join(app.static_folder, 'uploads'))
 init()

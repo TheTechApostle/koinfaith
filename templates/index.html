@@ -15,7 +15,7 @@
   <link href="{{ url_for('static', filename='meet.css') }}" rel="stylesheet">
   <link href="{{ url_for('static', filename='theme.css') }}?v=chat-2" rel="stylesheet">
   <link href="{{ url_for('static', filename='modern.css') }}?v=modern-3" rel="stylesheet">
-  <link href="{{ url_for('static', filename='web.css') }}?v=9" rel="stylesheet">
+  <link href="{{ url_for('static', filename='web.css') }}?v=10" rel="stylesheet">
 </head>
 <body>
 <div id="landing">
@@ -160,6 +160,7 @@
   <a href="#/feed" data-v="feed"><i class="fa-solid fa-house"></i><span>Home</span></a>
   <a href="#/friends" data-v="friends"><i class="fa-solid fa-user-group"></i><span>Friends</span><b class="bdg d-none" id="bf2"></b></a>
   <button type="button" class="fab" data-bs-toggle="offcanvas" data-bs-target="#createSheet" aria-label="Create"><span><i class="fa-solid fa-plus"></i></span></button>
+  <a href="#/growth/discipleship" data-v="discipleship"><i class="fa-solid fa-hands-holding-child"></i><span>Disciple</span></a>
   <a href="#/alerts" data-v="alerts"><i class="fa-solid fa-bell"></i><span>Alerts</span><b class="bdg d-none" id="ba2"></b></a>
   <button type="button" class="mebtn" data-bs-toggle="offcanvas" data-bs-target="#moreSheet" aria-label="Menu"><i class="fa-solid fa-bars"></i><span>Menu</span></button>
 </nav>
@@ -211,8 +212,9 @@
 <script src="{{ url_for('static', filename='church.js') }}"></script>
 <script src="{{ url_for('static', filename='presence.js') }}"></script>
 <script src="{{ url_for('static', filename='ticker.js') }}"></script>
-<script src="{{ url_for('static', filename='spiritual.js') }}?v=discipleship-4"></script>
+<script src="{{ url_for('static', filename='spiritual.js') }}?v=discipleship-5"></script>
 <script src="{{ url_for('static', filename='home.js') }}?v=2"></script>
 <script src="{{ url_for('static', filename='myoptions.js') }}?v=1"></script>
+<script src="{{ url_for('static', filename='notify.js') }}?v=1"></script>
 </body>
 </html>

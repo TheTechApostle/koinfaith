@@ -2,12 +2,10 @@
 .env.*
 !.env.livekit.example
 !.env.example
-
 .venv/
 venv/
 env/
 __pycache__/
-
 *.py[cod]
 *.db
 *.sqlite
@@ -15,5 +13,10 @@ __pycache__/
 *.log
 
 
+
 .git/
+
+.git/
+.env.livekit.example
+
 walk.db

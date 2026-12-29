@@ -13,7 +13,8 @@
   const notice = msg => { let n=root.querySelector('.sp-note'); if(n){n.textContent=msg;n.classList.remove('d-none');setTimeout(()=>n.classList.add('d-none'),3500);} };
   async function load() {
     root.innerHTML = '<div class="card p-4 text-muted">Loading your spiritual growth space…</div>';
-    try { state = await call('home'); await render(); if(active==='discipleship') jump(); } catch(e) { root.innerHTML = `<div class="alert alert-warning">${esc(e.message)}</div>`; }
+    root.classList.toggle('solo', active==='discipleship');
+    try { state = await call('home'); await render(); } catch(e) { root.innerHTML = `<div class="alert alert-warning">${esc(e.message)}</div>`; }
   }
   function render() {
     const d=state.devotional, plans=state.plans; devotionalDate=d.date || devotionalDate;
