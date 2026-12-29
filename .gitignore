@@ -14,7 +14,6 @@ __pycache__/
 *.sqlite3
 *.log
 
-static/uploads/.gitkeep
 
 .git/
 walk.db
