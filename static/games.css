@@ -1,0 +1,19 @@
+body{min-height:100vh;background:radial-gradient(circle at 50% -10%,#6a45d1 0,#2a1b6b 45%,#140c38 100%) fixed!important;font-family:Inter,system-ui,sans-serif!important}
+main{max-width:520px!important;padding:14px 16px 90px!important}
+main>a,.link{font-size:14px;text-decoration:none;font-weight:600}
+h1{font:700 26px/1.25 "Playfair Display",Georgia,serif;text-align:center;margin:18px 0}
+h2{text-align:center;font-size:21px}p{text-align:center;color:#d9d1f7}
+#g>button.wide,main #g>input{display:block;margin:10px 0;padding:14px 16px;border-radius:14px;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+button{cursor:pointer;transition:transform .08s,filter .15s}button:hover{filter:brightness(.96)}button:active{transform:translateY(2px)}
+button:focus-visible,input:focus-visible{outline:3px solid #f2d58c;outline-offset:2px}
+.go{background:linear-gradient(180deg,#ffe3a0,#f2c65c)!important}.ok{background:#9be3a8!important}.no{background:#ffb0b0!important}
+.hub{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hub button{width:auto!important;margin:0!important;min-height:112px;padding:14px 8px!important;border:1px solid rgba(255,255,255,.18)!important;border-radius:18px!important;background:rgba(255,255,255,.1)!important;color:#fff!important;backdrop-filter:blur(6px)}
+.hub button b{display:block;font-size:34px;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;justify-content:center}.chips button{min-width:42px;margin:4px!important}
+.grid button{border-radius:14px}
+.word{color:#f2d58c!important;font-weight:700;overflow-wrap:anywhere}
+ol{background:rgba(255,255,255,.1);border-radius:14px;padding:12px 12px 12px 34px}
+progress{height:10px;accent-color:#f2c65c}
+#sound{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));width:auto;margin:0;padding:9px 16px;border:0;border-radius:99px;background:#fff;color:#2a1b6b;font:700 13px system-ui;box-shadow:0 8px 20px -8px #000}
+@media (prefers-reduced-motion:reduce){button{transition:none}}

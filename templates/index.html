@@ -15,9 +15,11 @@
   <link href="{{ url_for('static', filename='meet.css') }}" rel="stylesheet">
   <link href="{{ url_for('static', filename='theme.css') }}?v=chat-2" rel="stylesheet">
   <link href="{{ url_for('static', filename='modern.css') }}?v=modern-3" rel="stylesheet">
-  <link href="{{ url_for('static', filename='web.css') }}?v=10" rel="stylesheet">
+  <link href="{{ url_for('static', filename='web.css') }}?v=11" rel="stylesheet">
+<style>body.checking #landing{visibility:hidden}</style>
+<script>setTimeout(() => document.body && document.body.classList.remove('checking'), 6000)</script>
 </head>
-<body>
+<body class="checking">
 <div id="landing">
   <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
   <div class="land">
@@ -188,6 +190,7 @@
       <a class="tile" href="#/war" style="--c:#c0392b"><i class="fa-solid fa-shield-halved"></i>War room</a>
       <a class="tile" href="#/bible" style="--c:#6d4aff"><i class="fa-solid fa-book-bible"></i>Bible</a>
       <a class="tile" href="#/growth" style="--c:#2e9e5b"><i class="fa-solid fa-seedling"></i>Growth</a>
+      <a class="tile" href="/games" style="--c:#f59e0b"><i class="fa-solid fa-gamepad"></i>Games</a>
       <a class="tile" href="#/settings" style="--c:#6b7280"><i class="fa-solid fa-gear"></i>Settings</a>
       <a class="tile" href="#/churches" style="--c:#f08a24"><i class="fa-solid fa-church"></i>Churches</a>
       <a class="tile" href="#/messages" style="--c:#0a84ff"><i class="fa-solid fa-comment-dots"></i>Messages<b class="bdg d-none" id="bm2"></b></a>
@@ -202,7 +205,7 @@
 <script src="{{ url_for('static', filename='button-sounds.js') }}"></script>
 <script src="{{ url_for('static', filename='app.js') }}"></script>
 <script src="{{ url_for('static', filename='meet-loader.js') }}"></script>
-<script src="{{ url_for('static', filename='social.js') }}?v=web-7"></script>
+<script src="{{ url_for('static', filename='social.js') }}?v=web-10"></script>
 <script src="{{ url_for('static', filename='chat.js') }}?v=chat-2"></script>
 <script src="{{ url_for('static', filename='war.js') }}"></script>
 <script src="{{ url_for('static', filename='lamps.js') }}?v=modern-1"></script>
@@ -212,9 +215,10 @@
 <script src="{{ url_for('static', filename='church.js') }}"></script>
 <script src="{{ url_for('static', filename='presence.js') }}"></script>
 <script src="{{ url_for('static', filename='ticker.js') }}"></script>
-<script src="{{ url_for('static', filename='spiritual.js') }}?v=discipleship-5"></script>
+<script src="{{ url_for('static', filename='spiritual.js') }}?v=discipleship-6"></script>
 <script src="{{ url_for('static', filename='home.js') }}?v=2"></script>
 <script src="{{ url_for('static', filename='myoptions.js') }}?v=1"></script>
 <script src="{{ url_for('static', filename='notify.js') }}?v=2"></script>
+<script src="{{ url_for('static', filename='handles.js') }}?v=1"></script>
 </body>
 </html>

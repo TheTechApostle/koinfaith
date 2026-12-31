@@ -64,3 +64,7 @@
 /* Discipleship has its own page: no devotional or growth tabs */
 .solo .dv-head,.solo .sp-devotional,.solo .dv-tabs{display:none!important}
 @media (max-width:767.98px){#pushbtn{bottom:calc(84px + env(safe-area-inset-bottom))}#bnav a,#bnav button{flex:1 1 0;min-width:0}#bnav span{font-size:10.5px}}
+
+/* login page: readable on the dark background */
+#lf a[href="/forgot"]{color:#ffd978!important;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+#lf a[href="/forgot"]:hover,#lf a[href="/forgot"]:focus-visible{color:#fff!important}

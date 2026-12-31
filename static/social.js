@@ -41,14 +41,16 @@ $("#rf").onsubmit = e => {
 // ---- shell
 const badge = (id, n) => { $(id).textContent = n; $(id).classList.toggle("d-none", !n); };
 async function who() {
-  me = await api("me"); document.body.classList.toggle("authed", !!me.id);
+  try { me = await api("me"); document.body.classList.toggle("authed", !!me.id); }
+  finally { document.body.classList.remove("checking"); }
   if (!me.id) return;
   $("#umenu").innerHTML = av(me.name, 34, me.photo); $("#myprof").href = "#/profile/" + me.id; $("#cav").innerHTML = av(me.name, 42, me.photo);
   badge("#bm", me.msgs); badge("#ba", me.alerts); badge("#bf", me.reqs); badge("#bf2", me.reqs); badge("#ba2", me.alerts); if (window.safetyInit) safetyInit(); if (window.presenceTick) presenceTick();
-  const NAVL = [["feed", "Home", "fa-house", "#6d4aff"], ["friends", "Friends", "fa-user-group", "#1877f2"], ["groups", "Groups", "fa-users", "#00a3a3"], ["live", "Live fellowship", "fa-video", "#e5484d"], ["bible", "Bible", "fa-book-bible", "#6d4aff"], ["growth", "Spiritual growth", "fa-seedling", "#2e9e5b"], ["growth/discipleship", "Discipleship", "fa-hands-holding-child", "#6d4aff"], ["churches", "Churches", "fa-church", "#f08a24"], ["war", "War room", "fa-shield-halved", "#c0392b"], ["messages", "Messages", "fa-comment-dots", "#0a84ff"], ["settings", "Settings & privacy", "fa-gear", "#6b7280"]];
+  const NAVL = [["feed", "Home", "fa-house", "#6d4aff"], ["friends", "Friends", "fa-user-group", "#1877f2"], ["groups", "Groups", "fa-users", "#00a3a3"], ["live", "Live fellowship", "fa-video", "#e5484d"], ["bible", "Bible", "fa-book-bible", "#6d4aff"], ["growth", "Spiritual growth", "fa-seedling", "#2e9e5b"], ["growth/discipleship", "Discipleship", "fa-hands-holding-child", "#6d4aff"], ["churches", "Churches", "fa-church", "#f08a24"], ["war", "War room", "fa-shield-halved", "#c0392b"], ["messages", "Messages", "fa-comment-dots", "#0a84ff"], ["games/trivia", "Bible games", "fa-gamepad", "#f59e0b"], ["settings", "Settings & privacy", "fa-gear", "#6b7280"]];
   $("#left").innerHTML = `<a href="#/profile/${me.id}" class="lprof" data-v="profile">${av(me.name, 38, me.photo)}<span class="text-truncate">${esc(me.name)}</span></a>
     <div class="lmenu">${NAVL.map(([v, t, i, c]) => `<a href="#/${v}" data-v="${v.split("/")[0]}"><span class="mi" style="--c:${c}"><i class="fa-solid ${i}"></i></span>${esc(t)}</a>`).join("")}</div>
     <div class="lfoot"><a href="/legal/privacy" target="_blank">Privacy</a> · <a href="/legal/terms" target="_blank">Terms</a> · <button type="button" data-theme-toggle><span>Dark mode</span></button><br>KOIN © ${new Date().getFullYear()}</div>`;
+  document.querySelector('#left a[href="#/games/trivia"]')?.setAttribute("href", "/games");
   $("#ptext").placeholder = "What’s on your heart, " + (me.name || "friend").split(" ")[0] + "?";
   if (window.trendLoad) trendLoad();
   const ps = await api("people");

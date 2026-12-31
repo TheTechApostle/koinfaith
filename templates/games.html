@@ -1,0 +1,158 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KOIN Bible Games</title>
+<style>body{margin:0;background:#1d1250;color:#fff;font:16px/1.5 system-ui,sans-serif}main{max-width:560px;margin:auto;padding:16px}a,button.link{color:#f2d58c}
+button,input{box-sizing:border-box;border:0;border-radius:12px;padding:12px;font:600 16px system-ui;background:#fff;color:#1f1b36;margin:4px 0}input,.wide{width:100%}
+.go{background:#f2d58c}.ok{background:#9be3a8}.no{background:#ffb0b0}button:disabled{opacity:.55}.chips button{margin:4px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.grid button{min-height:86px;font-size:12px;padding:4px;overflow-wrap:anywhere}.big{font-size:44px;text-align:center}.word{font-size:30px;letter-spacing:8px;text-align:center}</style><link rel="stylesheet" href="{{ url_for('static', filename='games.css') }}?v=1"></head><body><main>
+<a href="/">← KOIN</a> · <button class="link" style="background:none;padding:0" onclick="history.state ? history.back() : hub()">All games</button><h1 id="t"></h1><div id="g"></div></main>
+<script>
+const g = document.getElementById("g"), rows = s => s.trim().split("\n").map(r => r.split("|"));
+const el = (tag, text = "", cls = "", to = g) => { const n = document.createElement(tag); n.textContent = text; n.className = cls; to.append(n); return n; };
+const btn = (text, fn, cls = "wide", to = g) => { const b = el("button", text, cls, to); b.onclick = () => fn(b); return b; };
+const mix = a => a.map(x => [Math.random(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+let timer;
+const clear = title => { clearInterval(timer); g.textContent = ""; if (title) document.getElementById("t").textContent = title; };
+const levels = (title, fn) => { clear(title); el("p", "Choose a level"); ["Easy", "Medium", "Hard"].forEach((n, i) => btn(n, () => fn(i))); };
+const done = (text, again) => { clear(); el("h2", text); btn("Play again", again, "wide go"); btn("All games", () => history.state ? history.back() : hub()); };
+
+const WORDS = [rows(`ARK|Noah built it
+MANNA|Bread from heaven
+SLING|David’s weapon
+CROSS|Where Jesus died
+EDEN|The first garden
+DOVE|It returned with an olive leaf
+STAR|It led the wise men
+BOAZ|Husband of Ruth`), rows(`JORDAN|River where Jesus was baptised
+MANGER|Where the baby Jesus was laid
+SINAI|Mountain of the commandments
+SAMSON|His strength was linked to his hair
+TEMPLE|Solomon built it
+JERICHO|Its walls fell
+ALTAR|Place of sacrifice
+MIRIAM|Sister of Moses`), rows(`GETHSEMANE|Garden where Jesus prayed before His arrest
+TABERNACLE|Tent of worship in the wilderness
+BETHESDA|Pool with five porches
+MELCHIZEDEK|King of Salem
+PENTECOST|Day the Holy Ghost was poured out
+EMMAUS|Road walked with the risen Lord
+FRANKINCENSE|A gift from the wise men
+NEBUCHADNEZZAR|King who saw a great image`)];
+function wordQuest(level = null, extra = 0) {
+  if (level === null) return levels("Bible Word Quest", i => wordQuest(i));
+  clear();
+  const list = WORDS[level], day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5), [word, clue] = list[(day + extra) % list.length];
+  let lives = 6; const found = new Set();
+  el("p", `${extra ? "Practice word" : "Today’s word"} · Clue: ${clue}`); const show = el("p", "", "word"), left = el("p"), keys = el("div", "", "chips");
+  const draw = () => { show.textContent = [...word].map(c => found.has(c) ? c : "_").join(""); left.textContent = `Tries left: ${lives}`; };
+  for (const c of "ABCDEFGHIJKLMNOPQRSTUVWXYZ") btn(c, b => {
+    b.disabled = true; if (word.includes(c)) { found.add(c); b.className = "ok"; } else { lives--; b.className = "no"; } draw();
+    if (!lives || [...word].every(x => found.has(x))) done(lives ? `Well done! ${word}` : `The word was ${word}`, () => wordQuest(level, extra + 1));
+  }, "", keys);
+  draw();
+}
+const VERSES = [rows(`Jesus wept.|John 11:35
+Pray without ceasing.|1 Thessalonians 5:17
+The Lord is my shepherd; I shall not want.|Psalm 23:1
+God is love.|1 John 4:8`), rows(`Thy word is a lamp unto my feet, and a light unto my path.|Psalm 119:105
+I can do all things through Christ which strengtheneth me.|Philippians 4:13
+For we walk by faith, not by sight.|2 Corinthians 5:7
+Seek ye first the kingdom of God, and his righteousness.|Matthew 6:33`), rows(`Trust in the Lord with all thine heart; and lean not unto thine own understanding.|Proverbs 3:5
+For God so loved the world, that he gave his only begotten Son.|John 3:16
+But they that wait upon the Lord shall renew their strength.|Isaiah 40:31
+Be strong and of a good courage; be not afraid, neither be thou dismayed.|Joshua 1:9`)];
+function scripture(level = null) {
+  if (level === null) return levels("Complete the Scripture", scripture);
+  clear();
+  const [text, ref] = mix(VERSES[level])[0], words = text.split(" "); let at = 0, left = [45, 60, 75][level];
+  const time = el("p", `Time: ${left}s`), line = el("h2", "…"), box = el("div", "", "chips");
+  mix(words).forEach(w => btn(w, b => {
+    if (w !== words[at]) { b.className = "no"; setTimeout(() => b.className = "", 500); return; }
+    b.remove(); line.textContent = words.slice(0, ++at).join(" ");
+    if (at === words.length) { done("Correct!", () => scripture(level)); el("p", `“${text}” — ${ref} (KJV)`); }
+  }, "", box));
+  timer = setInterval(() => { time.textContent = `Time: ${--left}s`; if (left <= 0) { done("Time is up", () => scripture(level)); el("p", `“${text}” — ${ref} (KJV)`); } }, 1000);
+}
+const PEOPLE = rows(`Noah|I was a righteous man in a wicked age|I built something very large|A rainbow was a sign to me
+Moses|I was hidden in a basket|I saw a burning bush|I received the commandments
+David|I kept sheep|I played the harp|I defeated a giant
+Esther|I was an orphan|I became a queen|I risked my life for my people
+Daniel|I was taken to Babylon|I prayed three times a day|I survived among lions
+Joseph|My brothers envied me|I interpreted dreams|I had a coat of many colours
+Peter|I was a fisherman|I walked on water|I denied my Lord three times
+Paul|I once persecuted the church|I met Jesus on a road|I wrote many letters
+Mary|An angel visited me|I lived in Nazareth|I gave birth to the Saviour
+Zacchaeus|I was rich|I was short|I climbed a sycomore tree`);
+function character() {
+  clear("Guess the Bible Character");
+  const set = mix(PEOPLE).slice(0, 5); let i = 0, score = 0;
+  const ask = () => {
+    if (i === set.length) return done(`You scored ${score} of ${set.length * 30}`, character);
+    clear(); const [name, ...clues] = set[i]; let used = 0;
+    el("p", `Character ${i + 1} of 5 · Score ${score}`); const list = el("ol");
+    const more = () => { el("li", clues[used++], "", list); hint.disabled = used === 3; };
+    const input = el("input"); input.placeholder = "Who am I?"; const msg = el("p");
+    const hint = btn("Another clue (fewer points)", () => more());
+    const next = () => { i++; ask(); };
+    btn("Guess", () => { if (input.value.trim().toLowerCase() === name.toLowerCase()) { score += 40 - used * 10; next(); } else msg.textContent = "Not quite. Try again."; }, "wide go");
+    btn("Skip", () => { msg.textContent = `It was ${name}.`; setTimeout(next, 1200); });
+    input.onkeydown = e => { if (e.key === "Enter") input.nextSibling.nextSibling.nextSibling.click(); };
+    more();
+  };
+  ask();
+}
+const PAIRS = rows(`Noah|Built the ark
+Moses|Parted the Red Sea
+David|Killed Goliath
+Jonah|Swallowed by a fish
+Creation|Genesis 1
+Ten Commandments|Exodus 20
+Birth of Jesus|Luke 2
+Pentecost|Acts 2`);
+function memory(level = null) {
+  if (level === null) return levels("Bible Memory Match", memory);
+  clear();
+  const n = [4, 6, 8][level], cards = mix(mix(PAIRS).slice(0, n).flatMap(([a, b], id) => [[id, a], [id, b]]));
+  let open = [], matched = 0, moves = 0; const info = el("p", "Find the matching pairs"), grid = el("div", "", "grid");
+  cards.forEach(([id, text]) => btn("✚", b => {
+    if (open.length === 2 || b.textContent !== "✚") return;
+    b.textContent = text; open.push([id, b]);
+    if (open.length < 2) return;
+    info.textContent = `Moves: ${++moves}`; const [x, y] = open;
+    if (x[0] === y[0]) { x[1].className = y[1].className = "ok"; open = []; if (++matched === n) setTimeout(() => done(`All matched in ${moves} moves`, () => memory(level)), 800); }
+    else { const mine = open; setTimeout(() => { mine.forEach(o => o[1].textContent = "✚"); open = []; }, 1100); }
+  }, "", grid));
+}
+const STORIES = rows(`🌧️🚢🦒🦒🌈|Noah’s Ark
+👦🪨🎯🗿|David and Goliath
+🙏🦁🦁😇|Daniel in the Lions’ Den
+⭐👶🐑👑|The Birth of Jesus
+🌊🚶‍♂️🏜️|Crossing the Red Sea
+🍎🐍🌳|The Fall in Eden
+🐟🤰⛵🌊|Jonah and the Great Fish
+🍞🐟🐟👨‍👩‍👧‍👦|Feeding the Five Thousand
+🎺🧱💥|The Walls of Jericho
+🌈🧥🐑🌾|Joseph’s Coat`);
+function decode() {
+  clear("Decode the Bible Story");
+  const set = mix(STORIES).slice(0, 6); let i = 0, score = 0;
+  const ask = () => {
+    if (i === set.length) return done(`You scored ${score} of ${set.length}`, decode);
+    clear(); const [emoji, name] = set[i]; let answered = false;
+    el("p", `Story ${i + 1} of ${set.length} · Score ${score}`); el("p", emoji, "big");
+    mix([name, ...mix(STORIES.map(s => s[1]).filter(x => x !== name)).slice(0, 3)]).forEach(o => btn(o, b => {
+      if (answered) return; answered = true; if (o === name) score++; b.className = "wide " + (o === name ? "ok" : "no");
+      [...g.querySelectorAll("button")].find(x => x.textContent === name).className = "wide ok";
+      setTimeout(() => { i++; ask(); }, 1200);
+    }));
+  };
+  ask();
+}
+function hub() {
+  clear("Bible Games");
+  const box = el("div", "", "hub");
+  [["❓", "Bible Trivia Challenge", () => location.href = "/games/bible-trivia"], ["🔤", "Bible Word Quest", () => wordQuest()], ["📜", "Complete the Scripture", () => scripture()], ["🕵️", "Guess the Bible Character", character], ["🃏", "Bible Memory Match", () => memory()], ["😀", "Decode the Bible Story", decode]]
+    .forEach(([icon, name, f]) => { const b = btn(name, () => { if (!name.includes("Trivia")) history.pushState({game: 1}, ""); f(); }, "", box); const i = document.createElement("b"); i.textContent = icon; b.prepend(i); });
+}
+// phone or browser Back returns to the list of games
+addEventListener("popstate", () => location.reload());
+if (history.state) history.replaceState(null, "");
+hub();
+</script><script src="{{ url_for('static', filename='gamefx.js') }}?v=1"></script></body></html>

@@ -203,6 +203,8 @@ discipler_apply.register(app, db, me, err, now)
 import recover, push
 recover.register(app, db, me, err, now)
 push.register(app, db, me, err, DB)
+import extras
+extras.register(app, db, me)
 import staff
 staff.register(app, db, me, err, now, os.path.join(app.static_folder, 'uploads'))
 init()

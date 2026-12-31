@@ -190,7 +190,7 @@ def register(app, db, me, err, now):
     @app.get("/api/mod/reports")
     def s_reports():
         if not is_mod(): return err("Moderators only", 403)
-        rows = db().execute("""select kind, ref_id, author, count(*) n, group_concat(distinct reason) reasons, max(created) last, max(snap) snap, max(media) media
+        rows = db().execute("""select kind, ref_id, max(author) author, count(*) n, string_agg(distinct reason, ',') reasons, max(created) last, max(snap) snap, max(media) media
             from reports where status='open' group by kind, ref_id order by n desc, last desc limit 60""").fetchall()
         return jsonify([{**dict(r), "author": author_info(r["author"])} for r in rows])
 

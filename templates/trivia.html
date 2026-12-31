@@ -1,0 +1,78 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KOIN · Bible Trivia Challenge</title>
+<style>body{margin:0;background:#1d1250;color:#fff;font:16px/1.5 system-ui,sans-serif}main{max-width:560px;margin:auto;padding:18px}a{color:#f2d58c}button,select{width:100%;margin-top:10px;padding:13px;border-radius:12px;border:0;font:600 16px system-ui;background:#fff;color:#1f1b36}button.go{background:#f2d58c}button.ok{background:#9be3a8}button.no{background:#ffb0b0}progress{width:100%}</style><link rel="stylesheet" href="{{ url_for('static', filename='games.css') }}?v=1"></head><body><main>
+<a href="/">← KOIN</a> · <a href="/games">All games</a><h1>✚ Bible Trivia Challenge</h1><div id="g"></div></main>
+<script>
+// question | right answer | three wrong | level (1-3) | testament
+const BANK = `Who built the ark?|Noah|Moses|Abraham|David|1|O
+Who killed Goliath?|David|Saul|Samson|Jonathan|1|O
+Who was swallowed by a great fish?|Jonah|Elijah|Job|Amos|1|O
+Who led Israel out of Egypt?|Moses|Joshua|Aaron|Joseph|1|O
+What is the first book of the Bible?|Genesis|Exodus|Matthew|Psalms|1|O
+Who was thrown into the lions’ den?|Daniel|Joseph|Jeremiah|Ezekiel|1|O
+Who succeeded Moses?|Joshua|Caleb|Gideon|Samuel|2|O
+Who asked God for wisdom?|Solomon|David|Hezekiah|Josiah|2|O
+Which queen saved the Jews from Haman?|Esther|Ruth|Deborah|Vashti|2|O
+Who was taken to heaven in a whirlwind?|Elijah|Elisha|Enoch|Isaiah|2|O
+How many men remained with Gideon?|300|100|1,000|3,000|3|O
+Who interpreted the writing on the wall?|Daniel|Nehemiah|Ezra|Joseph|3|O
+Who was Boaz’s wife?|Ruth|Naomi|Orpah|Hannah|3|O
+Where was Jesus born?|Bethlehem|Nazareth|Jerusalem|Capernaum|1|N
+Who baptised Jesus?|John the Baptist|Peter|Andrew|James|1|N
+How many apostles did Jesus choose?|12|7|10|70|1|N
+Who denied Jesus three times?|Peter|Judas|Thomas|John|1|N
+What did Jesus turn water into?|Wine|Oil|Milk|Honey|1|N
+Who climbed a tree to see Jesus?|Zacchaeus|Nicodemus|Bartimaeus|Matthew|2|N
+Who met the risen Jesus on the road to Damascus?|Saul|Stephen|Barnabas|Philip|2|N
+Which is the last book of the Bible?|Revelation|Jude|Acts|Malachi|1|N
+Who was the first Christian martyr?|Stephen|James|Paul|Silas|2|N
+Who was chosen to replace Judas?|Matthias|Barnabas|Mark|Luke|3|N
+On which island did John receive Revelation?|Patmos|Cyprus|Crete|Malta|3|N
+Whose ear did Peter cut off?|Malchus|Caiaphas|Barabbas|Cornelius|3|N
+Where were disciples first called Christians?|Antioch|Jerusalem|Rome|Corinth|3|N`.split("\n").map(r => r.split("|"));
+const g = document.getElementById("g"), q = new URLSearchParams(location.search);
+const el = (tag, text, cls) => { const n = document.createElement(tag); n.textContent = text; if (cls) n.className = cls; g.append(n); return n; };
+const rand = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const mix = (a, r) => a.map(x => [r(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+function menu() {
+  g.textContent = "";
+  const rival = q.get("s");
+  if (rival) el("p", `${q.get("by") || "A friend"} scored ${rival}. Can you beat it on the same questions?`);
+  const pick = (opts) => { const s = el("select", ""); for (const [v, t] of opts) s.add(new Option(t, v)); return s; };
+  const t = pick([["A", "Old and New Testament"], ["O", "Old Testament"], ["N", "New Testament"]]), l = pick([["0", "All levels"], ["1", "Easy"], ["2", "Medium"], ["3", "Hard"]]);
+  if (rival) { t.value = q.get("t"); l.value = q.get("l"); t.disabled = l.disabled = true; }
+  el("button", "Start (20 seconds per question)", "go").onclick = () => play(t.value, l.value, +q.get("seed") || 1 + Math.floor(Math.random() * 1e6));
+}
+function play(t, l, seed) {
+  const r = rand(seed), set = mix(BANK.filter(x => (t === "A" || x[6] === t) && (l === "0" || x[5] === l)), r).slice(0, 10);
+  let i = 0, score = 0;
+  const ask = () => {
+    g.textContent = "";
+    if (i === set.length) return end();
+    const [text, right, ...rest] = set[i];
+    el("p", `Question ${i + 1} of ${set.length} · Score ${score}`); el("h2", text);
+    const bar = el("progress", ""); bar.max = bar.value = 20;
+    let done = false;
+    const buttons = mix([right, ...rest.slice(0, 3)], r).map(a => { const b = el("button", a); b.onclick = () => answer(b); return b; });
+    const tick = setInterval(() => { if (--bar.value <= 0) answer(); }, 1000);
+    function answer(b) {
+      if (done) return; done = true; clearInterval(tick);
+      for (const x of buttons) if (x.textContent === right) x.className = "ok";
+      if (b && b.textContent === right) score++; else if (b) b.className = "no";
+      setTimeout(() => { i++; ask(); }, 1200);
+    }
+  };
+  const end = () => {
+    el("h2", `You scored ${score} of ${set.length}`);
+    if (q.get("s")) el("p", score > +q.get("s") ? "You won the challenge!" : score === +q.get("s") ? "It’s a tie." : "Your friend keeps the lead.");
+    el("button", "Challenge a friend", "go").onclick = async e => {
+      const name = prompt("Your name", "") || "A friend";
+      const url = `${location.origin}${location.pathname}?${new URLSearchParams({seed, t, l, s: score, by: name})}`;
+      try { if (navigator.share) await navigator.share({title: "KOIN Bible Trivia", url}); else { await navigator.clipboard.writeText(url); e.target.textContent = "Link copied"; } }
+      catch (_) { prompt("Copy this link", url); }
+    };
+    el("button", "Play again").onclick = () => location.href = location.pathname;
+  };
+  ask();
+}
+menu();
+</script><script src="{{ url_for('static', filename='gamefx.js') }}?v=1"></script></body></html>
