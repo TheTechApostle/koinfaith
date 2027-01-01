@@ -68,3 +68,25 @@
 /* login page: readable on the dark background */
 #lf a[href="/forgot"]{color:#ffd978!important;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 #lf a[href="/forgot"]:hover,#lf a[href="/forgot"]:focus-visible{color:#fff!important}
+.fslide{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:thin}
+.fcard{flex:0 0 150px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;border:1px solid var(--line);border-radius:14px;padding:12px}
+.fname{font-weight:700;font-size:14px;color:var(--ink);text-decoration:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chatback{display:none;font-weight:700;text-decoration:none;margin-bottom:8px}
+#v-messages.chatopen>.row{flex-wrap:nowrap}
+@media (min-width:768px){
+  #v-messages.chatopen>.row>.col-md-4{flex:0 0 76px;width:76px}
+  #v-messages.chatopen>.row>.col-md-4 a{justify-content:center}
+  #v-messages.chatopen>.row>.col-md-4 a .min-w-0{display:none!important}
+  #v-messages.chatopen>.row>#thread{flex:1 1 0;width:auto;min-width:0}
+}
+@media (max-width:767.98px){
+  #v-messages.chatopen>.row>.col-md-4{display:none}
+  #v-messages.chatopen>.chatback{display:inline-block}
+}
+/* open chat: side by side, using the whole middle of the screen */
+#v-messages.chatopen>.row{display:flex}
+@media (min-width:992px){
+  .container-xl.py-3>.row:has(#v-messages.chatopen:not(.d-none)){grid-template-columns:230px minmax(0,1fr)}
+  .row:has(#v-messages.chatopen:not(.d-none))>.rightcol{display:none}
+  #v-messages.chatopen{max-width:none}
+}

@@ -13,6 +13,10 @@ KINDS = {'notifs': 'select id, user_id as uid, text as body, link from notifs wh
 def register(app, db, me, err, dbpath):
     key, private = os.environ.get('VAPID_PUBLIC_KEY', ''), os.environ.get('VAPID_PRIVATE_KEY', '')
     lock = threading.Lock()
+    # the push services need a contact address; accept "you@site.com", quotes or a blank value
+    subject = os.environ.get('VAPID_SUBJECT', '').strip().strip('"\'').strip()
+    if not subject.startswith(('mailto:', 'https://')):
+        subject = 'mailto:' + (subject if '@' in subject else 'admin@example.com')
 
     def deliver():
         if not lock.acquire(blocking=False): return
@@ -28,7 +32,7 @@ def register(app, db, me, err, dbpath):
                     con.commit()
                     msg = dict(title='KOIN', body=r['body'], url='/' + (r['link'] or '')) if kind == 'notifs' else dict(title='KOIN', body=f"New message from {r['body']}", url=f"/#/messages/{r['sender']}")
                     for s in con.execute('select endpoint,data from push_subs where user_id=?', (r['uid'],)).fetchall():
-                        try: webpush(json.loads(s['data']), json.dumps(msg), vapid_private_key=private, vapid_claims={'sub': os.environ.get('VAPID_SUBJECT', 'mailto:admin@example.com')}, timeout=8)
+                        try: webpush(json.loads(s['data']), json.dumps(msg), vapid_private_key=private, vapid_claims={'sub': subject}, timeout=8)
                         except WebPushException as e:
                             if getattr(e.response, 'status_code', 0) in (404, 410): con.execute('delete from push_subs where endpoint=?', (s['endpoint'],))
             con.commit(); con.close()
