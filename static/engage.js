@@ -54,3 +54,28 @@
   if (chats) new MutationObserver(layout).observe(chats, {childList: true});
   addEventListener("hashchange", layout); layout(); offer();
 })();
+
+// long posts get "See more"; highlighted posts get a gold frame
+(() => {
+  let ids = new Set(), timer, loaded = 0;
+  const paint = async () => {
+    if (document.body.classList.contains("authed") && Date.now() - loaded > 20000) {
+      loaded = Date.now();
+      try { ids = new Set(await (await fetch("/api/highlights")).json()); } catch (_) {}
+    }
+    document.querySelectorAll("[data-post-card]").forEach(c => c.classList.toggle("phigh", ids.has(+c.dataset.postCard)));
+    document.querySelectorAll(".pwrap.clampable:not([data-seen])").forEach(w => {
+      if (!w.offsetParent) return;
+      w.dataset.seen = 1;
+      if (w.scrollHeight <= 380) return;
+      w.classList.add("clamped");
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "btn btn-link p-0 fw-bold seemore"; b.textContent = "See more";
+      b.onclick = () => { const shut = w.classList.toggle("clamped"); b.textContent = shut ? "See more" : "See less"; };
+      w.after(b);
+    });
+  };
+  const later = () => { clearTimeout(timer); timer = setTimeout(paint, 150); };
+  new MutationObserver(later).observe(document.body, {childList: true, subtree: true});
+  later();
+})();

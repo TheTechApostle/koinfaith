@@ -7,8 +7,8 @@ SCHEMA = """
 create table if not exists push_subs(endpoint text primary key, user_id int, data text);
 create table if not exists push_cursor(kind text primary key, last int);
 """
-KINDS = {'notifs': 'select id, user_id as uid, text as body, link from notifs where id>? order by id limit 50',
-         'messages': "select m.id, m.recipient as uid, u.name as body, m.sender from messages m join users u on u.id=m.sender where m.id>? and coalesce(m.kind,'')<>'call' order by m.id limit 50"}
+KINDS = {'notifs': 'select id, user_id as uid, text as body, link from notifs where id>? order by id limit 5000',
+         'messages': "select m.id, m.recipient as uid, u.name as body, m.sender from messages m join users u on u.id=m.sender where m.id>? and coalesce(m.kind,'')<>'call' order by m.id limit 5000"}
 
 def register(app, db, me, err, dbpath):
     key, private = os.environ.get('VAPID_PUBLIC_KEY', ''), os.environ.get('VAPID_PRIVATE_KEY', '')

@@ -79,7 +79,7 @@ def register(app, db, me, err, now):
         if not me(): return err("Please log in first", 401)
         if safety.too_fast(db(), "posts", "user_id", me(), 10, 10): return err("You’re posting very fast. Please wait a few minutes.", 429)
         f, img = request.form, None
-        body, file = f.get("body", "").strip()[:2000], request.files.get("image")
+        body, file = f.get("body", "").strip()[:12000], request.files.get("image")
         cid = int(f["community"]) if f.get("community") else None
         gid = int(f["group"]) if f.get("group") else None
         if gid and not q1("select 1 from members where group_id=? and user_id=?", gid, me()): return err("Join this church to post in its feed", 403)
@@ -100,6 +100,7 @@ def register(app, db, me, err, now):
                      (me(), kind, body, int(f.get("urgent") == "1"), int(f.get("anon") == "1" and kind == "prayer"),
                       int(f["group"]) if f.get("group") else None, cid, img, vid, aud, bg, now()))
         tags.apply(db(), me(), "Someone" if (f.get("anon") == "1" and kind == "prayer") else uname(), cur.lastrowid, body, f"#/post/{cur.lastrowid}", now(), "a post")
+        if not (f.get("anon") == "1" and kind == "prayer"): tags.broadcast(db(), me(), uname(), cur.lastrowid, body, gid, cid, now())
         db().commit(); return jsonify(ok=True)
 
     @app.put("/api/posts/<int:pid>")

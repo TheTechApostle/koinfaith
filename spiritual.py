@@ -54,7 +54,7 @@ def register(app, db, me, err, now):
         post_id = row['feed_post_id'] if row else None
         db().execute('update spiritual_content set share_to_feed=? where id=?', (1 if share_to_feed else 0, content_id))
         should_share = bool(published and share_to_feed and (not publish_date or publish_date <= now()[:10]))
-        text = '[[KOIN_DEVOTIONAL]]\n' + '\n\n'.join(x for x in [title.strip(), reference.strip(), plain_text(body)] if x)[:2000]
+        text = '[[KOIN_DEVOTIONAL]]\n' + '\n\n'.join(x for x in [title.strip(), reference.strip(), plain_text(body)] if x)[:12000]
         if should_share:
             updated = 0
             if post_id:
@@ -149,7 +149,7 @@ def register(app, db, me, err, now):
             if kind not in ('devotional','quote','prayer','reflection','scripture') or not title or not body:continue
             cur=con.execute("insert into spiritual_content(content_type,title,scripture_reference,body,attribution,published,publish_date,created,updated) values(?,?,?,?,?,?,?,?,?)",(kind,title,str(x.get('scripture_reference',''))[:180],body,str(x.get('attribution',''))[:180],1 if x.get('published') else 0,str(x.get('publish_date',''))[:10],now(),now()))
             if x.get('share_to_feed') and x.get('published'):
-                feed_body='\n\n'.join(v for v in [title,str(x.get('scripture_reference','')).strip(),plain_text(body)] if v)[:2000]
+                feed_body='\n\n'.join(v for v in [title,str(x.get('scripture_reference','')).strip(),plain_text(body)] if v)[:12000]
                 post=con.execute("insert into posts(user_id,kind,body,urgent,anon,created) values(?,'post',?,0,0,?)",(me(),feed_body,now()))
                 con.execute('update spiritual_content set feed_post_id=? where id=?',(post.lastrowid,cur.lastrowid))
             added+=1
