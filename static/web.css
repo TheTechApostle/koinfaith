@@ -90,3 +90,5 @@
   .row:has(#v-messages.chatopen:not(.d-none))>.rightcol{display:none}
   #v-messages.chatopen{max-width:none}
 }
+
+.plink{color:var(--acc);text-decoration:underline;overflow-wrap:anywhere}

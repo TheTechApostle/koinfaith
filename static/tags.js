@@ -1,7 +1,16 @@
 // ---- @mentions, #hashtags, suggestions, trending topics, post and topic pages
-const rich = s => esc(s)
+// web addresses become links; @mentions and #topics are only looked for in the other text
+const URL_RE = /\b((?:https?:\/\/|www\.)[^\s<>"]+)/gi;
+const richText = s => esc(s)
   .replace(/(^|[\s(])@([a-z0-9_]{3,20})\b/gi, (m, a, h) => `${a}<a href="#/u/${h.toLowerCase()}" class="mention">@${h}</a>`)
   .replace(/(^|[\s(])#([\p{L}\p{N}_]{2,30})/gu, (m, a, t) => /^\d+$/.test(t) ? m : `${a}<a href="#/tag/${encodeURIComponent(t.toLowerCase())}" class="htag">#${t}</a>`);
+const rich = s => String(s ?? "").split(URL_RE).map((part, i) => {
+  if (i % 2 === 0) return richText(part);
+  let url = part.replace(/[.,;:!?'\]}]+$/, "");
+  while (url.endsWith(")") && url.split(")").length > url.split("(").length) url = url.slice(0, -1);
+  const href = /^www\./i.test(url) ? "https://" + url : url;
+  return `<a href="${esc(href)}" class="plink" target="_blank" rel="noopener noreferrer nofollow ugc">${esc(url)}</a>` + esc(part.slice(url.length));
+}).join("");
 
 // suggestion box while typing @ or #
 let sg = {el: null, items: [], i: 0, trig: "", tokenLen: 0}, sgTimer = null;
